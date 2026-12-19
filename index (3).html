@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ABACUS Punch" />
+  <title>ABACUS ACADEMY - Teacher Attendance</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      color: #0f172a;
+      padding-bottom: calc(env(safe-area-inset-bottom, 20px) + 28px);
+    }
+
+    .app-wrap {
+      max-width: 540px;
+      margin: 0 auto;
+      background: #ffffff;
+      min-height: 100vh;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #1e1b4b 0%, #1e3a8a 100%);
+      color: #ffffff;
+      padding: calc(env(safe-area-inset-top, 16px) + 18px) 18px 22px;
+      border-bottom-left-radius: 26px;
+      border-bottom-right-radius: 26px;
+      text-align: center;
+    }
+
+    .header h1 {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.6px;
+    }
+
+    .header p {
+      font-size: 12px;
+      color: #c7d2fe;
+      margin-top: 3px;
+    }
+
+    .sync-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 10px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.2);
+      color: #a7f3d0;
+      border: 1px solid rgba(52, 211, 153, 0.35);
+    }
+
+    .sync-pill.offline {
+      background: rgba(245, 158, 11, 0.22);
+      color: #fde68a;
+      border-color: rgba(251, 191, 36, 0.4);
+    }
+
+    .clock-card {
+      margin-top: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .clock-left { text-align: left; }
+    .clock-right { text-align: right; }
+
+    .clock-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: #c7d2fe;
+      font-weight: 700;
+    }
+
+    .clock-date {
+      font-size: 13px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .clock-time {
+      font-size: 18px;
+      font-weight: 800;
+      color: #fde047;
+      margin-top: 2px;
+    }
+
+    .content {
+      padding: 18px 16px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    .label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 7px;
+    }
+
+    .label {
+      font-size: 12px;
+      font-weight: 700;
+      color: #475569;
+      text-transform: uppercase;
+    }
+
+    .setup-link {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .centre-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .centre-btn {
+      padding: 13px 10px;
+      border-radius: 12px;
+      border: 2px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .centre-btn.active {
+      border-color: #2563eb;
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    select, input[type="text"], input[type="url"], input[type="date"], input[type="month"] {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      font-size: 15px;
+      color: #0f172a;
+      background: #f8fafc;
+      outline: none;
+    }
+
+    select:focus, input:focus {
+      border-color: #2563eb;
+      background: #ffffff;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+    }
+
+    .chip {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      color: #1e293b;
+      padding: 6px 10px;
+      border-radius: 20px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .chip.selected {
+      background: #dbeafe;
+      border-color: #2563eb;
+      color: #1e3a8a;
+    }
+
+    .punch-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    .punch-btn {
+      border: none;
+      border-radius: 16px;
+      padding: 18px 10px;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .punch-btn:active {
+      opacity: 0.85;
+    }
+
+    .btn-in { background: #16a34a; }
+    .btn-out { background: #dc2626; }
+
+    .punch-sub {
+      display: block;
+      font-size: 12px;
+      font-weight: 500;
+      margin-top: 4px;
+      opacity: 0.95;
+    }
+
+    .receipt-card {
+      display: none;
+      margin-top: 18px;
+      background: #ffffff;
+      border: 2px solid #0f172a;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+
+    .receipt-head {
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .receipt-body {
+      padding: 14px;
+      background: #f8fafc;
+    }
+
+    .receipt-badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .r-in { background: #dcfce7; color: #166534; }
+    .r-out { background: #fee2e2; color: #991b1b; }
+
+    .receipt-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 0;
+      border-bottom: 1px dashed #cbd5e1;
+      font-size: 13px;
+    }
+
+    .receipt-row:last-child { border-bottom: none; }
+    .r-label { color: #64748b; font-weight: 600; }
+    .r-val { color: #0f172a; font-weight: 800; text-align: right; }
+
+    .verify-stamp {
+      margin-top: 10px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      color: #1e40af;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      font-family: monospace;
+    }
+
+    .receipt-actions {
+      padding: 12px 14px;
+      background: #ffffff;
+      border-top: 1px solid #e2e8f0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-wa-img {
+      grid-column: span 2;
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 13.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+    }
+
+    .btn-wa-img:active { background: #15803d; }
+
+    .btn-sec {
+      background: #f1f5f9;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+    }
+
+    /* Consolidation Section */
+    .log-section {
+      margin-top: 24px;
+      border-top: 2px solid #e2e8f0;
+      padding-top: 18px;
+    }
+
+    .report-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 6px;
+      border-radius: 9px;
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #1e3a8a;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(30, 58, 138, 0.25);
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .mini-input {
+      padding: 7px 8px !important;
+      font-size: 12.5px !important;
+      border-radius: 9px !important;
+    }
+
+    .refresh-btn {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 8px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .range-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #1e3a8a;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+      padding: 6px 10px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    .badge {
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .badge-days { background: #dbeafe; color: #1e3a8a; }
+    .badge-hrs { background: #dcfce7; color: #166534; font-family: monospace; }
+
+    .agg-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 800;
+      text-align: left;
+      padding: 9px 7px;
+      border-bottom: 1px solid #cbd5e1;
+      font-size: 11px;
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 9px 7px;
+      border-bottom: 1px solid #e2e8f0;
+      color: #0f172a;
+      vertical-align: middle;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .summary-btn {
+      padding: 13px 10px;
+      border: none;
+      border-radius: 12px;
+      background: #1e3a8a;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .summary-wa-btn {
+      padding: 13px 10px;
+      border: none;
+      border-radius: 12px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: #94a3b8;
+      font-size: 12px;
+      padding: 18px 10px;
+    }
+
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 100;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-card {
+      max-width: 460px;
+      margin: 20px auto;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: #1e3a8a;
+    }
+
+    .close-x {
+      background: #f1f5f9;
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .code-box {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 10px;
+      border-radius: 10px;
+      font-size: 11px;
+      font-family: monospace;
+      max-height: 150px;
+      overflow-y: auto;
+      white-space: pre;
+      margin: 8px 0;
+    }
+
+    .step-text {
+      font-size: 12px;
+      color: #334155;
+      line-height: 1.5;
+      margin-bottom: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-wrap">
+    <div class="header">
+      <h1>ABACUS ACADEMY</h1>
+      <p>Centralized Teacher Attendance System</p>
+      <div id="syncStatusPill" class="sync-pill offline">
+        <span id="syncStatusText">Local Mode</span>
+      </div>
+      <div class="clock-card">
+        <div class="clock-left">
+          <div class="clock-label">Date</div>
+          <div class="clock-date" id="liveDate">-- --- ----</div>
+        </div>
+        <div class="clock-right">
+          <div class="clock-label">Time</div>
+          <div class="clock-time" id="liveTime">--:--:--</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="content">
+      <div class="field">
+        <div class="label-row">
+          <span class="label">Select Centre</span>
+          <button type="button" class="setup-link" onclick="openSetupModal()">Cloud Sync Setup</button>
+        </div>
+        <div class="centre-grid">
+          <button type="button" class="centre-btn active" id="btn-VETTIKKATIRI" onclick="setCentre('VETTIKKATIRI')">VETTIKKATIRI</button>
+          <button type="button" class="centre-btn" id="btn-SHORNUR" onclick="setCentre('SHORNUR')">SHORNUR</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="label-row">
+          <label class="label" for="teacherSelect">Select Teacher</label>
+        </div>
+        <select id="teacherSelect" onchange="syncChipSelection()">
+          <option value="">-- അധ്യാപകൻ്റെ പേര് തിരഞ്ഞെടുക്കുക --</option>
+        </select>
+        <div class="chips" id="teacherChips"></div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="remarkText">Batch / Note (Optional)</label>
+        <input type="text" id="remarkText" placeholder="ഉദാ: Morning Batch, Extra Class..." />
+      </div>
+
+      <div class="punch-grid">
+        <button type="button" class="punch-btn btn-in" id="btnPunchIn" onclick="doPunch('IN')">
+          PUNCH IN
+          <span class="punch-sub">വരുന്ന സമയം</span>
+        </button>
+        <button type="button" class="punch-btn btn-out" id="btnPunchOut" onclick="doPunch('OUT')">
+          PUNCH OUT
+          <span class="punch-sub">പോകുന്ന സമയം</span>
+        </button>
+      </div>
+
+      <div class="receipt-card" id="receiptCard">
+        <div class="receipt-head">
+          <span>VERIFIED PUNCH SLIP</span>
+          <span id="rSlipId">#0000</span>
+        </div>
+        <div class="receipt-body">
+          <div id="rStatusBadge" class="receipt-badge r-in">PUNCH IN</div>
+          <div class="receipt-row">
+            <span class="r-label">Teacher</span>
+            <span class="r-val" id="rTeacher">-</span>
+          </div>
+          <div class="receipt-row">
+            <span class="r-label">Centre</span>
+            <span class="r-val" id="rCentre">-</span>
+          </div>
+          <div class="receipt-row">
+            <span class="r-label">Date</span>
+            <span class="r-val" id="rDate">-</span>
+          </div>
+          <div class="receipt-row">
+            <span class="r-label">Exact Time</span>
+            <span class="r-val" id="rTime" style="color:#1d4ed8;">-</span>
+          </div>
+          <div class="receipt-row" id="rTotalTimeRow" style="display:none;">
+            <span class="r-label">Total Time (Today)</span>
+            <span class="r-val" id="rTotalTime" style="color:#166534;">-</span>
+          </div>
+          <div class="receipt-row" id="rNoteRow" style="display:none;">
+            <span class="r-label">Batch / Note</span>
+            <span class="r-val" id="rNote">-</span>
+          </div>
+          <div class="verify-stamp" id="rHashStamp">AUTH CODE: ------</div>
+        </div>
+        <div class="receipt-actions">
+          <a id="directWaTextBtn" href="#" target="_blank" rel="noopener noreferrer" class="btn-wa-img">
+            Send to WhatsApp Group
+          </a>
+          <button type="button" class="btn-sec" onclick="shareReceiptImage()">Share Slip Image</button>
+          <button type="button" class="btn-sec" onclick="downloadReceiptImage()">Save Image</button>
+          <button type="button" class="btn-sec" style="grid-column: span 2;" onclick="copyLastText()">Copy Message Text</button>
+        </div>
+      </div>
+
+      <!-- Daily / Weekly / Monthly Consolidation Section -->
+      <div class="log-section">
+        <div class="label" style="margin-bottom:8px;">Attendance Consolidation Reports (IN / OUT / Total Time)</div>
+
+        <div class="report-tabs">
+          <button type="button" class="tab-btn active" id="tab-daily" onclick="setReportTab('daily')">Daily</button>
+          <button type="button" class="tab-btn" id="tab-weekly" onclick="setReportTab('weekly')">Weekly</button>
+          <button type="button" class="tab-btn" id="tab-monthly" onclick="setReportTab('monthly')">Monthly</button>
+        </div>
+
+        <div class="filter-bar">
+          <input type="date" id="datePicker" class="mini-input" onchange="renderReport()" />
+          <input type="month" id="monthPicker" class="mini-input" style="display:none;" onchange="renderReport()" />
+          <select id="filterCentre" class="mini-input" onchange="renderReport()">
+            <option value="ALL">All Centres</option>
+            <option value="VETTIKKATIRI">VETTIKKATIRI</option>
+            <option value="SHORNUR">SHORNUR</option>
+          </select>
+          <button type="button" class="refresh-btn" onclick="fetchCloudLogs(true)">Sync</button>
+        </div>
+
+        <div class="range-label" id="rangeLabel">Daily Report</div>
+        <div id="reportContainer"></div>
+
+        <div class="summary-grid">
+          <button type="button" class="summary-btn" onclick="shareReportImage()">Share Report Image</button>
+          <button type="button" class="summary-wa-btn" onclick="shareReportText()">Share Report Text</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cloud Sync Setup Modal -->
+  <div class="modal-bg" id="setupModal">
+    <div class="modal-card">
+      <div class="modal-head">
+        <span class="modal-title">Central Consolidation Setup (Google Sheet)</span>
+        <button type="button" class="close-x" onclick="closeSetupModal()">X</button>
+      </div>
+      <div class="step-text">
+        <strong>1.</strong> Google Drive-ൽ ഒരു പുതിയ <strong>Google Sheet</strong> തുറക്കുക.<br>
+        <strong>2.</strong> മുകളിൽ <strong>Extensions → Apps Script</strong> ക്ലിക്ക് ചെയ്യുക.<br>
+        <strong>3.</strong> താഴെയുള്ള കോഡ് അവിടെ പേസ്റ്റ് ചെയ്ത് <strong>Deploy → New deployment → Web app</strong> (Who has access: <b>Anyone</b>) ആയി Deploy ചെയ്യുക:
+      </div>
+      <div class="code-box" id="appsScriptCode">function doPost(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(["DateKey", "Date", "Time", "Teacher", "Centre", "Status", "Note", "AuthCode"]);
+  }
+  var data = JSON.parse(e.postData.contents);
+  sheet.appendRow([data.dateKey, data.displayDate, data.timeExact, data.teacher, data.centre, data.status, data.remark || "", data.authCode]);
+  return ContentService.createTextOutput(JSON.stringify({ok: true})).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var rows = sheet.getDataRange().getValues();
+  var targetDate = e.parameter.date || "";
+  var out = [];
+  for (var i = 1; i < rows.length; i++) {
+    if (!targetDate || String(rows[i][0]) === targetDate) {
+      out.push({
+        dateKey: String(rows[i][0]),
+        displayDate: String(rows[i][1]),
+        timeExact: String(rows[i][2]),
+        teacher: String(rows[i][3]),
+        centre: String(rows[i][4]),
+        status: String(rows[i][5]),
+        remark: String(rows[i][6]),
+        authCode: String(rows[i][7])
+      });
+    }
+  }
+  return ContentService.createTextOutput(JSON.stringify(out)).setMimeType(ContentService.MimeType.JSON);
+}</div>
+      <button type="button" class="btn-sec" style="width:100%; margin-bottom:12px;" onclick="copyAppsScript()">Copy Apps Script Code</button>
+
+      <div class="field" style="margin-bottom:10px;">
+        <label class="label" for="cloudUrlInput">4. Paste Web App URL Here</label>
+        <input type="url" id="cloudUrlInput" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <button type="button" class="btn-wa-img" style="width:100%;" onclick="saveCloudUrl()">Save & Connect Cloud Sync</button>
+    </div>
+  </div>
+
+  <canvas id="slipCanvas" style="display:none;"></canvas>
+
+  <script>
+    var DEFAULT_CLOUD_URL = "";
+
+    var TEACHERS_LIST = [
+      "ANSIFA",
+      "RIZNA RAHMATH",
+      "AYSHA",
+      "ABIDA RAHMATH",
+      "KADEEJA MINNATH",
+      "RASLA",
+      "SHIFANATH",
+      "ANKITHA",
+      "RIHAD",
+      "SHEMEER",
+      "FAISAL"
+    ];
+
+    var currentCentre = 'VETTIKKATIRI';
+    var currentReportTab = 'daily';
+    var lastEntry = null;
+    var lastTextMsg = '';
+    var allLogs = [];
+
+    function pad2(n) {
+      var s = String(n);
+      return s.length < 2 ? '0' + s : s;
+    }
+
+    function safeGet(key, fallback) {
+      try {
+        var val = localStorage.getItem(key);
+        return val ? JSON.parse(val) : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+
+    function safeSet(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (e) {}
+    }
+
+    function getCloudUrl() {
+      var saved = safeGet('abacus_cloud_url', '');
+      return (saved && saved.trim()) ? saved.trim() : DEFAULT_CLOUD_URL.trim();
+    }
+
+    function updateSyncBanner(stateText, isConnected) {
+      var pill = document.getElementById('syncStatusPill');
+      var txt = document.getElementById('syncStatusText');
+      txt.textContent = stateText;
+      pill.className = isConnected ? 'sync-pill' : 'sync-pill offline';
+    }
+
+    function generateAuthCode(teacher, centre, dateStr, timeStr, status) {
+      var raw = (teacher + '|' + centre + '|' + dateStr + '|' + timeStr + '|' + status + '|ABACUS2026').toUpperCase();
+      var hash = 5381;
+      for (var i = 0; i < raw.length; i++) {
+        hash = ((hash << 5) + hash) + raw.charCodeAt(i);
+        hash = hash & hash;
+      }
+      var code = Math.abs(hash).toString(36).toUpperCase();
+      while (code.length < 6) code = '0' + code;
+      return 'AB-' + code.slice(0, 6);
+    }
+
+    // Parse "09:15:30 AM" or "04:05 PM" into total seconds since midnight
+    function parseTimeToSeconds(timeStr) {
+      if (!timeStr || timeStr === '-') return null;
+      var m = String(timeStr).trim().match(/^(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(AM|PM)$/i);
+      if (!m) return null;
+      var h = parseInt(m[1], 10);
+      var min = parseInt(m[2], 10);
+      var sec = m[3] ? parseInt(m[3], 10) : 0;
+      var ap = m[4].toUpperCase();
+      if (ap === 'PM' && h !== 12) h += 12;
+      if (ap === 'AM' && h === 12) h = 0;
+      return h * 3600 + min * 60 + sec;
+    }
+
+    function formatDuration(totalSeconds) {
+      if (totalSeconds === null || totalSeconds < 0) return '-';
+      var hrs = Math.floor(totalSeconds / 3600);
+      var mins = Math.floor((totalSeconds % 3600) / 60);
+      if (hrs === 0 && mins === 0) return '0m';
+      if (hrs === 0) return mins + 'm';
+      return hrs + 'h ' + pad2(mins) + 'm';
+    }
+
+    // Calculate total duration for a single day's chronological logs of one teacher
+    function calcDayTotalSeconds(dayEntries) {
+      var sorted = dayEntries.slice().sort(function(a, b) {
+        var sa = parseTimeToSeconds(a.timeExact) || 0;
+        var sb = parseTimeToSeconds(b.timeExact) || 0;
+        return sa - sb;
+      });
+      var total = 0;
+      var openIn = null;
+      for (var i = 0; i < sorted.length; i++) {
+        var sec = parseTimeToSeconds(sorted[i].timeExact);
+        if (sec === null) continue;
+        if (sorted[i].status === 'IN') {
+          if (openIn === null) openIn = sec;
+        } else if (sorted[i].status === 'OUT') {
+          if (openIn !== null && sec >= openIn) {
+            total += (sec - openIn);
+            openIn = null;
+          }
+        }
+      }
+      return total;
+    }
+
+    function getTodayKey() {
+      var d = new Date();
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+    }
+
+    function getTodayMonthKey() {
+      var d = new Date();
+      return d.getFullYear() + '-' + pad2(d.getMonth() + 1);
+    }
+
+    function parseDateKey(key) {
+      var parts = String(key).split('-');
+      if (parts.length !== 3) return null;
+      return new Date(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10));
+    }
+
+    function formatDisplayDate(d) {
+      var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return pad2(d.getDate()) + ' ' + months[d.getMonth()] + ' ' + d.getFullYear();
+    }
+
+    function formatMonthTitle(ym) {
+      var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+      var p = String(ym).split('-');
+      if (p.length !== 2) return ym;
+      return months[parseInt(p[1], 10) - 1] + ' ' + p[0];
+    }
+
+    function getWeekBounds(dateKey) {
+      var d = parseDateKey(dateKey) || new Date();
+      var day = d.getDay();
+      var diffToMon = (day === 0 ? -6 : 1 - day);
+      var start = new Date(d.getFullYear(), d.getMonth(), d.getDate() + diffToMon);
+      var end = new Date(start.getFullYear(), start.getMonth(), start.getDate() + 6);
+      return {
+        start: start,
+        end: end,
+        startKey: start.getFullYear() + '-' + pad2(start.getMonth() + 1) + '-' + pad2(start.getDate()),
+        endKey: end.getFullYear() + '-' + pad2(end.getMonth() + 1) + '-' + pad2(end.getDate())
+      };
+    }
+
+    function updateClock() {
+      var now = new Date();
+      var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      var days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+      var dStr = pad2(now.getDate()) + ' ' + months[now.getMonth()] + ' ' + now.getFullYear() + ' (' + days[now.getDay()] + ')';
+
+      var h = now.getHours();
+      var m = pad2(now.getMinutes());
+      var s = pad2(now.getSeconds());
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      var tStr = pad2(h) + ':' + m + ':' + s + ' ' + ampm;
+
+      document.getElementById('liveDate').textContent = dStr;
+      document.getElementById('liveTime').textContent = tStr;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function setCentre(c) {
+      currentCentre = c;
+      safeSet('abacus_ios_centre', c);
+      document.getElementById('btn-VETTIKKATIRI').className = c === 'VETTIKKATIRI' ? 'centre-btn active' : 'centre-btn';
+      document.getElementById('btn-SHORNUR').className = c === 'SHORNUR' ? 'centre-btn active' : 'centre-btn';
+    }
+
+    function initTeacherControls() {
+      var sel = document.getElementById('teacherSelect');
+      var box = document.getElementById('teacherChips');
+      sel.innerHTML = '<option value="">-- അധ്യാപകൻ്റെ പേര് തിരഞ്ഞെടുക്കുക --</option>';
+      box.innerHTML = '';
+
+      for (var i = 0; i < TEACHERS_LIST.length; i++) {
+        (function(name) {
+          var opt = document.createElement('option');
+          opt.value = name;
+          opt.textContent = name;
+          sel.appendChild(opt);
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'chip';
+          btn.textContent = name;
+          btn.setAttribute('data-teacher', name);
+          btn.onclick = function() {
+            sel.value = name;
+            safeSet('abacus_last_teacher', name);
+            syncChipSelection();
+          };
+          box.appendChild(btn);
+        })(TEACHERS_LIST[i]);
+      }
+
+      var lastTeacher = safeGet('abacus_last_teacher', '');
+      if (lastTeacher && TEACHERS_LIST.indexOf(lastTeacher) !== -1) {
+        sel.value = lastTeacher;
+        syncChipSelection();
+      }
+    }
+
+    function syncChipSelection() {
+      var val = document.getElementById('teacherSelect').value;
+      if (val) safeSet('abacus_last_teacher', val);
+      var chips = document.querySelectorAll('.chip');
+      for (var i = 0; i < chips.length; i++) {
+        chips[i].className = chips[i].getAttribute('data-teacher') === val ? 'chip selected' : 'chip';
+      }
+    }
+
+    function setReportTab(tab) {
+      currentReportTab = tab;
+      document.getElementById('tab-daily').className = tab === 'daily' ? 'tab-btn active' : 'tab-btn';
+      document.getElementById('tab-weekly').className = tab === 'weekly' ? 'tab-btn active' : 'tab-btn';
+      document.getElementById('tab-monthly').className = tab === 'monthly' ? 'tab-btn active' : 'tab-btn';
+
+      document.getElementById('datePicker').style.display = tab === 'monthly' ? 'none' : 'block';
+      document.getElementById('monthPicker').style.display = tab === 'monthly' ? 'block' : 'none';
+
+      renderReport();
+    }
+
+    function getLogsForActivePeriod() {
+      var filterCentre = document.getElementById('filterCentre').value;
+      var selectedDate = document.getElementById('datePicker').value || getTodayKey();
+      var selectedMonth = document.getElementById('monthPicker').value || getTodayMonthKey();
+
+      var matched = [];
+      var rangeText = '';
+
+      if (currentReportTab === 'daily') {
+        var dObj = parseDateKey(selectedDate);
+        rangeText = 'Daily: ' + (dObj ? formatDisplayDate(dObj) : selectedDate) + ' (' + filterCentre + ')';
+        for (var i = 0; i < allLogs.length; i++) {
+          var l = allLogs[i];
+          if (l.dateKey === selectedDate && (filterCentre === 'ALL' || l.centre === filterCentre)) {
+            matched.push(l);
+          }
+        }
+      } else if (currentReportTab === 'weekly') {
+        var wb = getWeekBounds(selectedDate);
+        rangeText = 'Weekly: ' + formatDisplayDate(wb.start) + ' - ' + formatDisplayDate(wb.end) + ' (' + filterCentre + ')';
+        for (var j = 0; j < allLogs.length; j++) {
+          var lw = allLogs[j];
+          if (lw.dateKey >= wb.startKey && lw.dateKey <= wb.endKey && (filterCentre === 'ALL' || lw.centre === filterCentre)) {
+            matched.push(lw);
+          }
+        }
+      } else {
+        rangeText = 'Monthly: ' + formatMonthTitle(selectedMonth) + ' (' + filterCentre + ')';
+        for (var k = 0; k < allLogs.length; k++) {
+          var lm = allLogs[k];
+          if (String(lm.dateKey).indexOf(selectedMonth) === 0 && (filterCentre === 'ALL' || lm.centre === filterCentre)) {
+            matched.push(lm);
+          }
+        }
+      }
+
+      return { logs: matched, rangeText: rangeText, filterCentre: filterCentre };
+    }
+
+    // Build Daily Consolidation with IN, OUT, and TOTAL TIME per teacher
+    function buildDailyPairs(logs) {
+      var chrono = logs.slice().sort(function(a, b) {
+        return (parseTimeToSeconds(a.timeExact) || 0) - (parseTimeToSeconds(b.timeExact) || 0);
+      });
+      var map = {};
+      var order = [];
+      for (var i = 0; i < chrono.length; i++) {
+        var l = chrono[i];
+        var key = l.teacher + '|' + l.centre;
+        if (!map[key]) {
+          map[key] = { teacher: l.teacher, centre: l.centre, inTime: '-', outTime: '-', entries: [] };
+          order.push(key);
+        }
+        if (l.status === 'IN' && map[key].inTime === '-') map[key].inTime = l.timeExact;
+        if (l.status === 'OUT') map[key].outTime = l.timeExact;
+        map[key].entries.push(l);
+      }
+      var rows = [];
+      for (var j = 0; j < order.length; j++) {
+        var item = map[order[j]];
+        var totalSec = calcDayTotalSeconds(item.entries);
+        item.totalSec = totalSec;
+        item.totalTime = totalSec > 0 ? formatDuration(totalSec) : (item.inTime !== '-' && item.outTime === '-' ? 'In Progress' : '-');
+        rows.push(item);
+      }
+      rows.sort(function(a, b) { return a.teacher.localeCompare(b.teacher); });
+      return rows;
+    }
+
+    // Build Weekly / Monthly Consolidation with Days, IN, OUT, and TOTAL TIME per teacher
+    function buildPeriodSummary(logs) {
+      var map = {};
+      var order = [];
+      for (var i = 0; i < logs.length; i++) {
+        var l = logs[i];
+        var key = l.teacher + '|' + l.centre;
+        if (!map[key]) {
+          map[key] = { teacher: l.teacher, centre: l.centre, byDate: {}, inCount: 0, outCount: 0 };
+          order.push(key);
+        }
+        if (!map[key].byDate[l.dateKey]) map[key].byDate[l.dateKey] = [];
+        map[key].byDate[l.dateKey].push(l);
+        if (l.status === 'IN') map[key].inCount++;
+        if (l.status === 'OUT') map[key].outCount++;
+      }
+      var rows = [];
+      for (var j = 0; j < order.length; j++) {
+        var r = map[order[j]];
+        var dateKeys = Object.keys(r.byDate);
+        r.daysCount = dateKeys.length;
+        var sumSec = 0;
+        for (var d = 0; d < dateKeys.length; d++) {
+          sumSec += calcDayTotalSeconds(r.byDate[dateKeys[d]]);
+        }
+        r.totalSec = sumSec;
+        r.totalTime = sumSec > 0 ? formatDuration(sumSec) : '-';
+        rows.push(r);
+      }
+      rows.sort(function(a, b) {
+        if (b.daysCount !== a.daysCount) return b.daysCount - a.daysCount;
+        return a.teacher.localeCompare(b.teacher);
+      });
+      return rows;
+    }
+
+    function renderReport() {
+      var res = getLogsForActivePeriod();
+      var container = document.getElementById('reportContainer');
+
+      if (res.logs.length === 0) {
+        document.getElementById('rangeLabel').textContent = res.rangeText + '  |  Entries: 0';
+        container.innerHTML = '<div class="empty-msg">തിരഞ്ഞെടുത്ത കാലയളവിൽ ഹാജർ വിവരങ്ങളൊന്നുമില്ല.</div>';
+        return;
+      }
+
+      if (currentReportTab === 'daily') {
+        var rows = buildDailyPairs(res.logs);
+        var grandSec = 0;
+        for (var g = 0; g < rows.length; g++) grandSec += rows[g].totalSec;
+        document.getElementById('rangeLabel').textContent = res.rangeText + '  |  Staff: ' + rows.length + '  |  Total: ' + formatDuration(grandSec);
+
+        var tbl = '<div class="agg-table-wrap"><table><thead><tr>' +
+                  '<th>#</th><th>Teacher</th><th>Centre</th><th>IN</th><th>OUT</th><th style="text-align:center;">Total</th>' +
+                  '</tr></thead><tbody>';
+        for (var i = 0; i < rows.length; i++) {
+          var item = rows[i];
+          var inShort = item.inTime.replace(/:\d{2}\s/, ' ');
+          var outShort = item.outTime.replace(/:\d{2}\s/, ' ');
+          tbl += '<tr>' +
+                   '<td>' + (i + 1) + '</td>' +
+                   '<td><b>' + item.teacher + '</b></td>' +
+                   '<td>' + item.centre + '</td>' +
+                   '<td style="color:#166534;font-weight:700;white-space:nowrap;">' + inShort + '</td>' +
+                   '<td style="color:#991b1b;font-weight:700;white-space:nowrap;">' + outShort + '</td>' +
+                   '<td style="text-align:center;white-space:nowrap;"><span class="badge badge-hrs">' + item.totalTime + '</span></td>' +
+                 '</tr>';
+        }
+        tbl += '</tbody></table></div>';
+        container.innerHTML = tbl;
+      } else {
+        var pRows = buildPeriodSummary(res.logs);
+        var pGrandSec = 0;
+        for (var pg = 0; pg < pRows.length; pg++) pGrandSec += pRows[pg].totalSec;
+        document.getElementById('rangeLabel').textContent = res.rangeText + '  |  Staff: ' + pRows.length + '  |  Total: ' + formatDuration(pGrandSec);
+
+        var ptbl = '<div class="agg-table-wrap"><table><thead><tr>' +
+                   '<th>#</th><th>Teacher</th><th>Centre</th><th style="text-align:center;">Days</th><th style="text-align:center;">IN</th><th style="text-align:center;">OUT</th><th style="text-align:center;">Total Time</th>' +
+                   '</tr></thead><tbody>';
+        for (var j = 0; j < pRows.length; j++) {
+          var r = pRows[j];
+          ptbl += '<tr>' +
+                    '<td>' + (j + 1) + '</td>' +
+                    '<td><b>' + r.teacher + '</b></td>' +
+                    '<td>' + r.centre + '</td>' +
+                    '<td style="text-align:center;"><span class="badge badge-days">' + r.daysCount + '</span></td>' +
+                    '<td style="text-align:center;color:#166534;font-weight:700;">' + r.inCount + '</td>' +
+                    '<td style="text-align:center;color:#991b1b;font-weight:700;">' + r.outCount + '</td>' +
+                    '<td style="text-align:center;white-space:nowrap;"><span class="badge badge-hrs">' + r.totalTime + '</span></td>' +
+                  '</tr>';
+        }
+        ptbl += '</tbody></table></div>';
+        container.innerHTML = ptbl;
+      }
+    }
+
+    function fetchCloudLogs(showAlert) {
+      var url = getCloudUrl();
+      var localAll = safeGet('abacus_ios_logs', []);
+
+      if (!url) {
+        allLogs = localAll;
+        updateSyncBanner('Local Mode (Connect Cloud Sync)', false);
+        renderReport();
+        if (showAlert) alert('Cloud Sync URL സെറ്റ് ചെയ്തിട്ടില്ല. "Cloud Sync Setup" വഴി Google Sheet കണക്ട് ചെയ്യുക.');
+        return;
+      }
+
+      updateSyncBanner('Syncing All Logs...', true);
+      fetch(url)
+        .then(function(res) { return res.json(); })
+        .then(function(cloudRows) {
+          if (Array.isArray(cloudRows)) {
+            var merged = cloudRows.slice().reverse();
+            for (var i = 0; i < localAll.length; i++) {
+              var exists = false;
+              for (var k = 0; k < merged.length; k++) {
+                if (merged[k].authCode === localAll[i].authCode) { exists = true; break; }
+              }
+              if (!exists) merged.unshift(localAll[i]);
+            }
+            allLogs = merged;
+            updateSyncBanner('Cloud Synced (Live)', true);
+            renderReport();
+            if (showAlert) alert('എല്ലാ അധ്യാപകരുടെയും വിവരങ്ങൾ അപ്ഡേറ്റ് ചെയ്തു! (' + allLogs.length + ' entries)');
+          }
+        })
+        .catch(function() {
+          allLogs = localAll;
+          updateSyncBanner('Offline / Sync Retry Needed', false);
+          renderReport();
+        });
+    }
+
+    function pushEntryToCloud(entry) {
+      var url = getCloudUrl();
+      if (!url) return;
+
+      fetch(url, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(entry)
+      }).then(function() {
+        setTimeout(function() { fetchCloudLogs(false); }, 1200);
+      }).catch(function() {});
+    }
+
+    function openWhatsAppText(msg) {
+      var waUrl = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(msg);
+      var a = document.createElement('a');
+      a.href = waUrl;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function copyTextToClipboard(text, okMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function() {
+          alert(okMsg || 'Copied!');
+        }).catch(function() {
+          fallbackCopy(text, okMsg);
+        });
+      } else {
+        fallbackCopy(text, okMsg);
+      }
+    }
+
+    function fallbackCopy(text, okMsg) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      try {
+        document.execCommand('copy');
+        alert(okMsg || 'Copied!');
+      } catch (e) {
+        alert('Copy failed. Please select and copy manually.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    function copyLastText() {
+      if (!lastTextMsg) return;
+      copyTextToClipboard(lastTextMsg, 'മെസ്സേജ് കോപ്പി ചെയ്തു! ഇനി WhatsApp ഗ്രൂപ്പിൽ Paste ചെയ്യാം.');
+    }
+
+    function buildReceiptCanvas(entry) {
+      var canvas = document.getElementById('slipCanvas');
+      var w = 720;
+      var extraRows = (entry.remark ? 1 : 0) + (entry.totalTimeText ? 1 : 0);
+      var h = 510 + (extraRows * 54);
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.strokeStyle = '#1e3a8a';
+      ctx.lineWidth = 8;
+      ctx.strokeRect(12, 12, w - 24, h - 24);
+
+      ctx.fillStyle = '#1e1b4b';
+      ctx.fillRect(12, 12, w - 24, 105);
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 32px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('ABACUS ACADEMY', 40, 62);
+
+      ctx.fillStyle = '#c7d2fe';
+      ctx.font = '600 18px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText('OFFICIAL VERIFIED ATTENDANCE SLIP', 40, 94);
+
+      var isIn = entry.status === 'IN';
+      ctx.fillStyle = isIn ? '#dcfce7' : '#fee2e2';
+      ctx.fillRect(40, 140, w - 80, 54);
+      ctx.fillStyle = isIn ? '#166534' : '#991b1b';
+      ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, sans-serif';
+      ctx.fillText(isIn ? 'PUNCH IN (ARRIVAL)' : 'PUNCH OUT (DEPARTURE)', 60, 175);
+
+      var rows = [
+        ['TEACHER NAME:', entry.teacher],
+        ['CENTRE:', entry.centre],
+        ['DATE:', entry.displayDate],
+        ['EXACT TIME:', entry.timeExact]
+      ];
+      if (entry.totalTimeText) rows.push(['TOTAL TIME (TODAY):', entry.totalTimeText]);
+      if (entry.remark) rows.push(['BATCH / NOTE:', entry.remark]);
+
+      var y = 240;
+      for (var i = 0; i < rows.length; i++) {
+        ctx.fillStyle = '#64748b';
+        ctx.font = 'bold 19px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillText(rows[i][0], 45, y);
+
+        ctx.fillStyle = rows[i][0] === 'EXACT TIME:' ? '#1d4ed8' : (rows[i][0] === 'TOTAL TIME (TODAY):' ? '#166534' : '#0f172a');
+        ctx.font = 'bold 23px -apple-system, BlinkMacSystemFont, sans-serif';
+        ctx.fillText(rows[i][1], 290, y);
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(40, y + 16);
+        ctx.lineTo(w - 40, y + 16);
+        ctx.stroke();
+
+        y += 54;
+      }
+
+      ctx.fillStyle = '#eff6ff';
+      ctx.fillRect(40, h - 82, w - 80, 48);
+      ctx.strokeStyle = '#93c5fd';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(40, h - 82, w - 80, 48);
+
+      ctx.fillStyle = '#1e3a8a';
+      ctx.font = 'bold 18px monospace';
+      ctx.fillText('VERIFIED AUTH ID: ' + entry.authCode + '  |  SYSTEM LOCKED', 60, h - 51);
+
+      return canvas;
+    }
+
+    function shareReceiptImage() {
+      if (!lastEntry) return;
+      var canvas = buildReceiptCanvas(lastEntry);
+
+      if (canvas.toBlob) {
+        canvas.toBlob(function(blob) {
+          if (blob && navigator.share) {
+            try {
+              var file = new File([blob], 'ABACUS_' + lastEntry.teacher.replace(/\s+/g, '_') + '_' + lastEntry.status + '.png', { type: 'image/png' });
+              if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                navigator.share({
+                  files: [file],
+                  title: 'ABACUS ACADEMY Attendance',
+                  text: lastTextMsg
+                }).catch(function(err) {
+                  if (err && err.name !== 'AbortError') openWhatsAppText(lastTextMsg);
+                });
+                return;
+              }
+            } catch (e) {}
+          }
+          downloadReceiptImage();
+          openWhatsAppText(lastTextMsg);
+        }, 'image/png');
+      } else {
+        openWhatsAppText(lastTextMsg);
+      }
+    }
+
+    function downloadReceiptImage() {
+      if (!lastEntry) return;
+      try {
+        var canvas = buildReceiptCanvas(lastEntry);
+        var link = document.createElement('a');
+        link.download = 'ABACUS_' + lastEntry.teacher.replace(/\s+/g, '_') + '_' + lastEntry.status + '.png';
+        link.href = canvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      } catch (e) {
+        alert('Image save failed on this browser. Please use "Send to WhatsApp Group".');
+      }
+    }
+
+    function doPunch(status) {
+      var teacher = document.getElementById('teacherSelect').value.trim();
+      var remark = document.getElementById('remarkText').value.trim();
+
+      if (!teacher) {
+        alert('ദയവായി ലിസ്റ്റിൽ നിന്നും അധ്യാപകൻ്റെ പേര് തിരഞ്ഞെടുക്കുക!');
+        document.getElementById('teacherSelect').focus();
+        return;
+      }
+
+      var now = new Date();
+      var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      var displayDate = pad2(now.getDate()) + ' ' + months[now.getMonth()] + ' ' + now.getFullYear();
+      var h = now.getHours();
+      var m = pad2(now.getMinutes());
+      var s = pad2(now.getSeconds());
+      var ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      var timeExact = pad2(h) + ':' + m + ':' + s + ' ' + ampm;
+      var todayKey = getTodayKey();
+
+      var authCode = generateAuthCode(teacher, currentCentre, displayDate, timeExact, status);
+
+      var entry = {
+        dateKey: todayKey,
+        displayDate: displayDate,
+        timeExact: timeExact,
+        teacher: teacher,
+        centre: currentCentre,
+        status: status,
+        remark: remark,
+        authCode: authCode
+      };
+
+      var allLocal = safeGet('abacus_ios_logs', []);
+      allLocal.unshift(entry);
+      safeSet('abacus_ios_logs', allLocal.slice(0, 1000));
+
+      allLogs.unshift(entry);
+
+      // Compute today's total duration for this teacher on Punch Out
+      var totalTimeText = '';
+      if (status === 'OUT') {
+        var todayTeacherLogs = [];
+        for (var i = 0; i < allLogs.length; i++) {
+          if (allLogs[i].dateKey === todayKey && allLogs[i].teacher === teacher && allLogs[i].centre === currentCentre) {
+            todayTeacherLogs.push(allLogs[i]);
+          }
+        }
+        var tSec = calcDayTotalSeconds(todayTeacherLogs);
+        if (tSec > 0) totalTimeText = formatDuration(tSec);
+      }
+      entry.totalTimeText = totalTimeText;
+
+      lastEntry = entry;
+      renderReport();
+      pushEntryToCloud(entry);
+
+      document.getElementById('rSlipId').textContent = '#' + authCode;
+      var badge = document.getElementById('rStatusBadge');
+      badge.className = status === 'IN' ? 'receipt-badge r-in' : 'receipt-badge r-out';
+      badge.textContent = status === 'IN' ? 'PUNCH IN (വരുന്ന സമയം)' : 'PUNCH OUT (പോകുന്ന സമയം)';
+      document.getElementById('rTeacher').textContent = teacher;
+      document.getElementById('rCentre').textContent = currentCentre;
+      document.getElementById('rDate').textContent = displayDate;
+      document.getElementById('rTime').textContent = timeExact;
+      document.getElementById('rHashStamp').textContent = 'VERIFIED AUTH CODE: ' + authCode;
+
+      if (totalTimeText) {
+        document.getElementById('rTotalTimeRow').style.display = 'flex';
+        document.getElementById('rTotalTime').textContent = totalTimeText;
+      } else {
+        document.getElementById('rTotalTimeRow').style.display = 'none';
+      }
+
+      if (remark) {
+        document.getElementById('rNoteRow').style.display = 'flex';
+        document.getElementById('rNote').textContent = remark;
+      } else {
+        document.getElementById('rNoteRow').style.display = 'none';
+      }
+
+      document.getElementById('receiptCard').style.display = 'block';
+      document.getElementById('remarkText').value = '';
+
+      var title = status === 'IN' ? 'PUNCH IN (വരുന്ന സമയം)' : 'PUNCH OUT (പോകുന്ന സമയം)';
+      var msg = '*ABACUS ACADEMY - VERIFIED ATTENDANCE*\n' +
+                '*Status:* ' + title + '\n' +
+                '*Teacher:* ' + teacher + '\n' +
+                '*Centre:* ' + currentCentre + '\n' +
+                '*Date:* ' + displayDate + '\n' +
+                '*Time:* *' + timeExact + '*\n' +
+                (totalTimeText ? '*Total Time Today:* *' + totalTimeText + '*\n' : '') +
+                (remark ? '*Note:* ' + remark + '\n' : '') +
+                '*Auth ID:* ' + authCode;
+
+      lastTextMsg = msg;
+      document.getElementById('directWaTextBtn').href = 'https://api.whatsapp.com/send?text=' + encodeURIComponent(msg);
+      document.getElementById('receiptCard').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function shareReportText() {
+      var res = getLogsForActivePeriod();
+      if (res.logs.length === 0) {
+        alert('തിരഞ്ഞെടുത്ത കാലയളവിൽ ഹാജർ വിവരങ്ങളൊന്നുമില്ല.');
+        return;
+      }
+
+      var txt = '*ABACUS ACADEMY - ' + currentReportTab.toUpperCase() + ' CONSOLIDATED REPORT*\n' +
+                '*Period:* ' + res.rangeText + '\n' +
+                '--------------------\n';
+
+      if (currentReportTab === 'daily') {
+        var rows = buildDailyPairs(res.logs);
+        var grandSec = 0;
+        for (var i = 0; i < rows.length; i++) {
+          var r = rows[i];
+          grandSec += r.totalSec;
+          txt += (i + 1) + '. *' + r.teacher + '* [' + r.centre + ']\n' +
+                 '    IN: *' + r.inTime + '* | OUT: *' + r.outTime + '* | Total: *' + r.totalTime + '*\n';
+        }
+        txt += '--------------------\nTotal Staff: ' + rows.length + ' | Combined Time: *' + formatDuration(grandSec) + '*';
+      } else {
+        var pRows = buildPeriodSummary(res.logs);
+        var pGrandSec = 0;
+        for (var j = 0; j < pRows.length; j++) {
+          var p = pRows[j];
+          pGrandSec += p.totalSec;
+          txt += (j + 1) + '. *' + p.teacher + '* [' + p.centre + ']\n' +
+                 '    Days: *' + p.daysCount + '* | IN: ' + p.inCount + ' | OUT: ' + p.outCount + ' | Total: *' + p.totalTime + '*\n';
+        }
+        txt += '--------------------\nTotal Staff: ' + pRows.length + ' | Combined Time: *' + formatDuration(pGrandSec) + '*';
+      }
+
+      openWhatsAppText(txt);
+    }
+
+    function shareReportImage() {
+      var res = getLogsForActivePeriod();
+      if (res.logs.length === 0) {
+        alert('തിരഞ്ഞെടുത്ത കാലയളവിൽ ഹാജർ വിവരങ്ങളൊന്നുമില്ല.');
+        return;
+      }
+
+      var canvas = document.getElementById('slipCanvas');
+      var w = 920;
+      var rows = currentReportTab === 'daily' ? buildDailyPairs(res.logs) : buildPeriodSummary(res.logs);
+      var h = 195 + (rows.length * 56);
+      canvas.width = w;
+      canvas.height = h;
+      var ctx = canvas.getContext('2d');
+
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = '#1e1b4b';
+      ctx.fillRect(0, 0, w, 102);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 26px -apple-system, sans-serif';
+      ctx.fillText('ABACUS ACADEMY - ' + currentReportTab.toUpperCase() + ' CONSOLIDATED REPORT', 30, 46);
+      ctx.fillStyle = '#c7d2fe';
+      ctx.font = '600 16px -apple-system, sans-serif';
+      ctx.fillText(res.rangeText, 30, 78);
+
+      ctx.fillStyle = '#f1f5f9';
+      ctx.fillRect(24, 114, w - 48, 38);
+      ctx.fillStyle = '#334155';
+      ctx.font = 'bold 16px -apple-system, sans-serif';
+      ctx.fillText('TEACHER & CENTRE', 34, 139);
+
+      if (currentReportTab === 'daily') {
+        ctx.fillText('IN', 420, 139);
+        ctx.fillText('OUT', 575, 139);
+        ctx.fillText('TOTAL TIME', 740, 139);
+      } else {
+        ctx.fillText('DAYS', 460, 139);
+        ctx.fillText('IN', 565, 139);
+        ctx.fillText('OUT', 655, 139);
+        ctx.fillText('TOTAL TIME', 745, 139);
+      }
+
+      var y = 184;
+      for (var i = 0; i < rows.length; i++) {
+        var r = rows[i];
+        ctx.fillStyle = '#0f172a';
+        ctx.font = 'bold 17px -apple-system, sans-serif';
+        ctx.fillText((i + 1) + '. ' + r.teacher + ' (' + r.centre + ')', 34, y);
+
+        ctx.font = 'bold 16px monospace';
+        if (currentReportTab === 'daily') {
+          ctx.fillStyle = '#166534';
+          ctx.fillText(r.inTime, 420, y);
+          ctx.fillStyle = r.outTime === '-' ? '#64748b' : '#991b1b';
+          ctx.fillText(r.outTime, 575, y);
+          ctx.fillStyle = '#1e3a8a';
+          ctx.fillText(r.totalTime, 740, y);
+        } else {
+          ctx.fillStyle = '#1e3a8a';
+          ctx.fillText(String(r.daysCount), 472, y);
+          ctx.fillStyle = '#166534';
+          ctx.fillText(String(r.inCount), 572, y);
+          ctx.fillStyle = '#991b1b';
+          ctx.fillText(String(r.outCount), 662, y);
+          ctx.fillStyle = '#166534';
+          ctx.fillText(r.totalTime, 745, y);
+        }
+
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.beginPath();
+        ctx.moveTo(24, y + 16);
+        ctx.lineTo(w - 24, y + 16);
+        ctx.stroke();
+        y += 54;
+      }
+
+      if (canvas.toBlob) {
+        canvas.toBlob(function(blob) {
+          if (blob && navigator.share) {
+            try {
+              var file = new File([blob], 'ABACUS_' + currentReportTab + '_' + getTodayKey() + '.png', { type: 'image/png' });
+              if (navigator.canShare && navigator.canShare({ files: [file] })) {
+                navigator.share({ files: [file], title: 'ABACUS ' + currentReportTab + ' Report' }).catch(function() {});
+                return;
+              }
+            } catch (e) {}
+          }
+          shareReportText();
+        }, 'image/png');
+      } else {
+        shareReportText();
+      }
+    }
+
+    function openSetupModal() {
+      document.getElementById('cloudUrlInput').value = getCloudUrl();
+      document.getElementById('setupModal').style.display = 'block';
+    }
+
+    function closeSetupModal() {
+      document.getElementById('setupModal').style.display = 'none';
+    }
+
+    function copyAppsScript() {
+      var code = document.getElementById('appsScriptCode').textContent;
+      copyTextToClipboard(code, 'Apps Script കോഡ് കോപ്പി ചെയ്തു!');
+    }
+
+    function saveCloudUrl() {
+      var u = document.getElementById('cloudUrlInput').value.trim();
+      safeSet('abacus_cloud_url', u);
+      closeSetupModal();
+      fetchCloudLogs(true);
+    }
+
+    // Initialize pickers & UI
+    document.getElementById('datePicker').value = getTodayKey();
+    document.getElementById('monthPicker').value = getTodayMonthKey();
+    setCentre(safeGet('abacus_ios_centre', 'VETTIKKATIRI'));
+    initTeacherControls();
+    fetchCloudLogs(false);
+  </script>
+</body>
+</html>
